@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineAI - Generador de Narrativas Visuales con IA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --dark: #1f2937;
+            --darker: #111827;
+            --light: #f3f4f6;
+            --lighter: #f9fafb;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --gray: #9ca3af;
+            --success: #10b981;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--darker), var(--dark));
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+        
+        .logo h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .user-actions button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .user-actions button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 30px;
+        }
+        
+        .panel {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .panel-header {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .panel-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .master-prompt textarea {
+            width: 100%;
+            min-height: 120px;
+            background: rgba(17, 24, 39, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            margin-bottom: 20px;
+        }
+        
+        .master-prompt textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .scene-builder {
+            margin-top: 30px;
+        }
+        
+        .scene {
+            background: rgba(17, 24, 39, 0.6);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .scene-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .scene-number {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+        
+        .scene-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .scene-actions button {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .scene-actions button:hover {
+            background: var(--primary);
+        }
+        
+        .scene-content textarea {
+            width: 100%;
+            min-height: 80px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            color: white;
+            font-family: inherit;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+        
+        .scene-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .option-group {
+            margin-bottom: 15px;
+        }
+        
+        .option-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .option-group select, .option-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            font-family: inherit;
+        }
+        
+        .option-group select:focus, .option-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .add-scene {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: var(--gray);
+            font-family: inherit;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .add-scene:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .audio-panel {
+            margin-top: 30px;
+        }
+        
+        .audio-upload {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .audio-upload input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            font-family: inherit;
+        }
+        
+        .audio-upload button {
+            padding: 12px 20px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .audio-upload button:hover {
+            background: #0da271;
+        }
+        
+        .waveform {
+            width: 100%;
+            height: 120px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .waveform::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: waveform-anim 2s linear infinite;
+        }
+        
+        @keyframes waveform-anim {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .audio-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .preview-panel {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .timeline {
+            flex: 1;
+            background: rgba(17, 24, 39, 0.6);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            overflow-y: auto;
+        }
+        
+        .timeline-items {
+            display: flex;
+            gap: 15px;
+            padding-bottom: 10px;
+            overflow-x: auto;
+        }
+        
+        .timeline-item {
+            flex: 0 0 auto;
+            width: 120px;
+            height: 80px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .timeline-item.active {
+            border: 2px solid var(--primary);
+        }
+        
+        .timeline-item i {
+            font-size: 2rem;
+            color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .timeline-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .timeline-item .scene-duration {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+        
+        .generate-section {
+            text-align: center;
+            padding: 20px;
+            background: rgba(17, 24, 39, 0.6);
+            border-radius: 12px;
+        }
+        
+        .generate-btn {
+            padding: 16px 40px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(99, 102, 241, 0.5);
+        }
+        
+        .progress-container {
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .scene-options, .audio-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .logo h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-film"></i>
+                <h1>CineAI</h1>
+            </div>
+            <div class="user-actions">
+                <button><i class="fas fa-user"></i> Mi Cuenta</button>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="panel master-prompt">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Prompt Maestro</h2>
+                    </div>
+                    <textarea placeholder="Describe tu historia o concepto general... Ej: Un guerrero solitario atraviesa un desierto alienígena en busca de una ciudad perdida, encontrando criaturas extrañas y una tormenta de arena épica"></textarea>
+                </div>
+                
+                <div class="panel scene-builder">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Generador de Escenas</h2>
+                    </div>
+                    
+                    <div class="scenes-container">
+                        <div class="scene">
+                            <div class="scene-header">
+                                <span class="scene-number">Escena 1</span>
+                                <div class="scene-actions">
+                                    <button><i class="fas fa-arrow-up"></i></button>
+                                    <button><i class="fas fa-arrow-down"></i></button>
+                                    <button><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                            <div class="scene-content">
+                                <textarea placeholder="Describe esta escena... Ej: Planicie desértica con dos soles, huellas en la arena"></textarea>
+                            </div>
+                            <div class="scene-options">
+                                <div class="option-group">
+                                    <label>Tipo de Medio</label>
+                                    <select>
+                                        <option>Imagen Fija</option>
+                                        <option>Video Corto</option>
+                                    </select>
+                                </div>
+                                <div class="option-group">
+                                    <label>Duración (segundos)</label>
+                                    <input type="number" value="4" min="2" max="10">
+                                </div>
+                                <div class="option-group">
+                                    <label>Transición</label>
+                                    <select>
+                                        <option>Fundido</option>
+                                        <option>Desvanecido</option>
+                                        <option>Corte</option>
+                                    </select>
+                                </div>
+                                <div class="option-group">
+                                    <label>Estilo</label>
+                                    <select>
+                                        <option>Realista</option>
+                                        <option>Animado</option>
+                                        <option>Artístico</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="scene">
+                            <div class="scene-header">
+                                <span class="scene-number">Escena 2</span>
+                                <div class="scene-actions">
+                                    <button><i class="fas fa-arrow-up"></i></button>
+                                    <button><i class="fas fa-arrow-down"></i></button>
+                                    <button><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                            <div class="scene-content">
+                                <textarea placeholder="Describe esta escena... Ej: Primer plano del guerrero cansado con mirada determinada"></textarea>
+                            </div>
+                            <div class="scene-options">
+                                <div class="option-group">
+                                    <label>Tipo de Medio</label>
+                                    <select>
+                                        <option>Imagen Fija</option>
+                                        <option>Video Corto</option>
+                                    </select>
+                                </div>
+                                <div class="option-group">
+                                    <label>Duración (segundos)</label>
+                                    <input type="number" value="5" min="2" max="10">
+                                </div>
+                                <div class="option-group">
+                                    <label>Transición</label>
+                                    <select>
+                                        <option>Fundido</option>
+                                        <option>Desvanecido</option>
+                                        <option>Corte</option>
+                                    </select>
+                                </div>
+                                <div class="option-group">
+                                    <label>Estilo</label>
+                                    <select>
+                                        <option>Realista</option>
+                                        <option>Animado</option>
+                                        <option>Artístico</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="add-scene">
+                        <i class="fas fa-plus"></i> Añadir Escena
+                    </button>
+                </div>
+                
+                <div class="panel audio-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Panel de Audio</h2>
+                    </div>
+                    
+                    <div class="audio-upload">
+                        <input type="text" placeholder="Seleccionar archivo de audio...">
+                        <button><i class="fas fa-upload"></i> Subir</button>
+                    </div>
+                    
+                    <div class="waveform"></div>
+                    
+                    <div class="audio-options">
+                        <div class="option-group">
+                            <label>Generar Música con IA</label>
+                            <select>
+                                <option>No generar</option>
+                                <option>Epica</option>
+                                <option>Ambiental</option>
+                                <option>Dramática</option>
+                            </select>
+                        </div>
+                        <div class="option-group">
+                            <label>Sincronizar con Beat</label>
+                            <select>
+                                <option>No sincronizar</option>
+                                <option>Sincronización suave</option>
+                                <option>Sincronización precisa</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-panel">
+                <div class="panel preview-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Vista Previa</h2>
+                    </div>
+                    
+                    <div class="timeline">
+                        <div class="timeline-items">
+                            <div class="timeline-item active">
+                                <i class="fas fa-image"></i>
+                                <span class="scene-duration">4s</span>
+                            </div>
+                            <div class="timeline-item">
+                                <i class="fas fa-video"></i>
+                                <span class="scene-duration">5s</span>
+                            </div>
+                            <div class="timeline-item">
+                                <i class="fas fa-image"></i>
+                                <span class="scene-duration">3s</span>
+                            </div>
+                            <div class="timeline-item">
+                                <i class="fas fa-video"></i>
+                                <span class="scene-duration">4s</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="generate-section">
+                        <button class="generate-btn">
+                            <i class="fas fa-magic"></i> Generar Video
+                        </button>
+                        
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="progress"></div>
+                            </div>
+                            <div class="progress-text">Procesando: 0%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>CineAI - Generador de Narrativas Visuales con IA &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Añadir nueva escena
+            const addSceneButton = document.querySelector('.add-scene');
+            const scenesContainer = document.querySelector('.scenes-container');
+            let sceneCount = 2;
+            
+            addSceneButton.addEventListener('click', function() {
+                sceneCount++;
+                const newScene = document.createElement('div');
+                newScene.className = 'scene';
+                newScene.innerHTML = `
+                    <div class="scene-header">
+                        <span class="scene-number">Escena ${sceneCount}</span>
+                        <div class="scene-actions">
+                            <button><i class="fas fa-arrow-up"></i></button>
+                            <button><i class="fas fa-arrow-down"></i></button>
+                            <button><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="scene-content">
+                        <textarea placeholder="Describe esta escena..."></textarea>
+                    </div>
+                    <div class="scene-options">
+                        <div class="option-group">
+                            <label>Tipo de Medio</label>
+                            <select>
+                                <option>Imagen Fija</option>
+                                <option>Video Corto</option>
+                            </select>
+                        </div>
+                        <div class="option-group">
+                            <label>Duración (segundos)</label>
+                            <input type="number" value="4" min="2" max="10">
+                        </div>
+                        <div class="option-group">
+                            <label>Transición</label>
+                            <select>
+                                <option>Fundido</option>
+                                <option>Desvanecido</option>
+                                <option>Corte</option>
+                            </select>
+                        </div>
+                        <div class="option-group">
+                            <label>Estilo</label>
+                            <select>
+                                <option>Realista</option>
+                                <option>Animado</option>
+                                <option>Artístico</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+                
+                scenesContainer.appendChild(newScene);
+                
+                // Añadir event listeners para los botones de la nueva escena
+                addSceneEventListeners(newScene);
+                
+                // Añadir elemento al timeline
+                const timelineItems = document.querySelector('.timeline-items');
+                const newTimelineItem = document.createElement('div');
+                newTimelineItem.className = 'timeline-item';
+                newTimelineItem.innerHTML = `
+                    <i class="fas fa-image"></i>
+                    <span class="scene-duration">4s</span>
+                `;
+                timelineItems.appendChild(newTimelineItem);
+            });
+            
+            // Botón de generar video
+            const generateBtn = document.querySelector('.generate-btn');
+            const progressContainer = document.querySelector('.progress-container');
+            const progressBar = document.querySelector('.progress');
+            const progressText = document.querySelector('.progress-text');
+            
+            generateBtn.addEventListener('click', function() {
+                progressContainer.style.display = 'block';
+                
+                // Simular proceso de generación
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 5;
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(interval);
+                        
+                        // Simular finalización
+                        setTimeout(() => {
+                            alert('¡Video generado con éxito! Tu video de 2:30 minutos está listo para descargar.');
+                            progressContainer.style.display = 'none';
+                            progressBar.style.width = '0%';
+                            progressText.textContent = 'Procesando: 0%';
+                        }, 1000);
+                    }
+                    
+                    progressBar.style.width = `${progress}%`;
+                    progressText.textContent = `Procesando: ${Math.round(progress)}%`;
+                }, 500);
+            });
+            
+            // Funcionalidad para los botones de las escenas
+            function addSceneEventListeners(scene) {
+                const upButton = scene.querySelector('.scene-actions button:nth-child(1)');
+                const downButton = scene.querySelector('.scene-actions button:nth-child(2)');
+                const deleteButton = scene.querySelector('.scene-actions button:nth-child(3)');
+                
+                upButton.addEventListener('click', function() {
+                    const prev = scene.previousElementSibling;
+                    if (prev) {
+                        scenesContainer.insertBefore(scene, prev);
+                        updateSceneNumbers();
+                    }
+                });
+                
+                downButton.addEventListener('click', function() {
+                    const next = scene.nextElementSibling;
+                    if (next) {
+                        scenesContainer.insertBefore(next, scene);
+                        updateSceneNumbers();
+                    }
+                });
+                
+                deleteButton.addEventListener('click', function() {
+                    if (scenesContainer.children.length > 1) {
+                        scene.remove();
+                        updateSceneNumbers();
+                    } else {
+                        alert('Debe haber al menos una escena.');
+                    }
+                });
+            }
+            
+            function updateSceneNumbers() {
+                const scenes = document.querySelectorAll('.scene');
+                scenes.forEach((scene, index) => {
+                    scene.querySelector('.scene-number').textContent = `Escena ${index + 1}`;
+                });
+            }
+            
+            // Inicializar event listeners para las escenas existentes
+            document.querySelectorAll('.scene').forEach(addSceneEventListeners);
+        });
+    </script>
+</body>
+</html>
